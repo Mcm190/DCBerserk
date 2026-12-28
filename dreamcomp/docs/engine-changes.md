@@ -254,3 +254,18 @@ from frame numbers fixed on the command line. Nothing sets them in a player buil
   20 ms 616 -> 0 of 4699, host time per frame p99 11.1 -> 8.9 ms.
 - The renderer's vertex ring has six buffers instead of four.
 - Why: Berserk draws 30 a second in its levels. Not offered upstream yet.
+
+## Unpaired corners follow their neighbours in a blended picture (Berserk, 2026-12-28)
+
+- Files: `engine/render/include/dream/render/interpolate.h`, `engine/render/src/interpolate.cpp`,
+  `engine/runtime/boot/boot_main.cpp` (`Blender`).
+- A strip without a usable pair (it moved too far, or its depth or area changed too much), and a surface restored because
+  blending folded it, stayed where the newer frame has it while everything around it was drawn part of the way. With a
+  fast body near the camera it came apart: Guts' hair hung above his head. Such corners are now carried by the up to 12
+  nearest paired corners at a similar depth: the median of their movement, then a weighted mean of those that agree with
+  it, in the space before projection.
+- Measured against real frames (n-1 and n+1 blended, compared with n, mean colour error, about 600 frames a level): boss 7
+  4.11 -> 3.53, village 0.82 -> 0.59 (holding the newer frame: 0.74), great tree 3.26 -> 2.58, hollow 0.19 -> 0.17.
+- Dropping pairs that disagree with their neighbours was tried too, and scored worse.
+- The pairs are found once for all the pictures of a frame (`BlendOptions::same_pairs`).
+- Not offered upstream yet.

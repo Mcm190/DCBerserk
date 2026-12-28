@@ -37,6 +37,7 @@ struct BlendOptions {
     unsigned window = 8;          // match lookahead
     float max_jump = 64.0f;       // a paired vertex moving further (guest px) is not blended
     float cut_median = 40.0f;     // median movement above this: a camera cut, no blending at all
+    bool same_pairs = false;      // `pairs` is from the last call, for these same two frames (another t)
 };
 
 struct BlendStats {
@@ -52,6 +53,8 @@ struct BlendStats {
 // preserve planar surfaces. Unsafe triangles and bent planar panels restore their
 // shared corners together, avoiding folds and surfaces crossing their wall linings.
 // Nearby parallel depth-writing layers also retain their native depth ordering.
+// Corners without a usable pair, and the restored ones, are carried by the nearest paired corners
+// at a similar depth, so a fast body near the camera does not come apart.
 // Texture coordinates and colours come from `newer`. Returns false (and
 // leaves `out` equal to `newer`) on a camera cut. `pairs` is scratch storage, kept by the caller.
 bool blend_frames(const Frame& older, const Frame& newer, const BlendOptions& opt,

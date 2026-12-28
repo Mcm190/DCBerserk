@@ -15,7 +15,7 @@ defs = '''<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" 
 o.append(f'<rect width="{W}" height="{H}" fill="url(#sky)"/>')
 
 # A black sun low over the hills, to the right of the menu.
-X, Y = 1470, 520
+X, Y = 1620, 520
 o.append(f'<circle cx="{X}" cy="{Y}" r="620" fill="url(#glow)"/><circle cx="{X}" cy="{Y}" r="246" fill="#ffb79c"/><circle cx="{X}" cy="{Y}" r="236" fill="#0d0508"/>')
 
 def hills(base, rough, seed, fill):

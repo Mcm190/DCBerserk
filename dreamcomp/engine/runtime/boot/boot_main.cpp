@@ -412,10 +412,14 @@ private:
             Job& job = jobs_[done_];
             auto options = options_;
             options.t = static_cast<float>(done_ + 1) / static_cast<float>(count_ + 1);
+            // The pairs are the same for each of a frame's pictures. A cut has none, and no pictures.
+            const Job* first = done_ ? &jobs_[0] : nullptr;
+            options.same_pairs = first && first->blended;
             busy_ = true;
             lock.unlock();
             job.stats = {};
             job.blended = dream::render::blend_frames(*older_, *newer_, options, pairs_, job.out, job.stats);
+            if (options.same_pairs) job.stats.match = first->stats.match;
             lock.lock();
             busy_ = false;
             if (count_) ++done_;

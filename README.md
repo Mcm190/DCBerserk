@@ -2,7 +2,7 @@
 
 A static recompilation of **Berserk: Millennium Falcon Arc – Chapter of the Flowers of Oblivion** (Dreamcast, 1999) for Windows and Linux, in English. The game's SH-4 code is translated to C++ and compiled for your PC, on your PC, from your own disc.
 
-![A Mandragoran in the streets of Balzac's town](docs/images/area-mandragoran.jpg)
+![Guts faces the great tree, in 21:9](docs/images/ultrawide-great-tree.jpg)
 
 **No game code or data is in this repository or in any build of it.** You need your own dump of the disc.
 
@@ -40,14 +40,56 @@ These do **not** work:
 
 The patch is not included here and there is nothing else to install. Dump your disc, apply the patch, and give the launcher the result.
 
-## Status
+## Install
 
-The game runs, from the title screen through its levels, with sound. **There is no finished release yet**; it is still being tested. See [Releases](../../releases) for when there is.
+1. Download the file for your system from [Releases](../../releases/latest):
+   - **Windows**: `DCBerserk-…-windows-x64.zip`. Unpack it and start `DCBerserk.exe`.
+   - **Linux**: `DCBerserk-…-x86_64.AppImage`. Make it executable and start it.
+2. Choose **Load Game** and pick your disc image (the `.gdi`, `.cue`, `.chd` or `.cdi` file).
+3. The game is translated and compiled for your PC. This takes a minute or two, once. Nothing else has to be installed.
+4. Play. **L3 + R3** opens the options in game, **Alt+Enter** switches to fullscreen.
+
+You need 64-bit Windows 10 (1903) or later or a current Linux, and a graphics card with Vulkan.
+
+[RecompLauncher](https://recomplauncher.com) can do all of this for you: add this repository there and pick your disc.
+
+## Ultrawide
+
+The same moment in 4:3, 16:9, 21:9 and 32:9. The view gets wider and nothing is stretched or cut off.
+
+![The village well in four picture shapes](docs/images/aspect-ratios.jpg)
+
+| 21:9 | |
+|---|---|
+| ![The road](docs/images/ultrawide-road.jpg) | ![The throne room](docs/images/ultrawide-throne.jpg) |
+| ![The last fight](docs/images/ultrawide-last-fight.jpg) | ![A cutscene](docs/images/ultrawide-cutscene.jpg) |
+
+32:9:
+
+![The last fight in 32:9](docs/images/superwide-last-fight.jpg)
+![The great tree in 32:9](docs/images/superwide-great-tree.jpg)
+
+## 120 fps
+
+The game draws 30 pictures a second in its levels. The port adds blended ones in between, up to 120, at the game's own speed. The counter is at the top left.
+
+![A fight at 120 fps](docs/images/fps-120.jpg)
+
+## Launcher and settings
+
+![The launcher](docs/images/launcher-main.jpg)
+
+| | |
+|---|---|
+| ![Graphics](docs/images/settings-graphics.jpg) | ![Levels](docs/images/settings-levels.jpg) |
+| ![General](docs/images/settings-general.jpg) | ![Controls](docs/images/settings-controls.jpg) |
+| ![Sound](docs/images/settings-sound.jpg) | ![The same options in game](docs/images/options-in-game.jpg) |
 
 ## Areas
 
 | | |
 |---|---|
+| ![The title screen](docs/images/title.jpg) | ![A Mandragoran in the streets of Balzac's town](docs/images/area-mandragoran.jpg) |
 | ![Guts defends a wagon from bandits](docs/images/area-wagon.jpg) | ![The town gate at night, with Puck](docs/images/area-town-night.jpg) |
 | ![The graveyard](docs/images/area-graveyard.jpg) | ![An ambush in the misty hollow](docs/images/area-hollow.jpg) |
 | ![The village well](docs/images/area-village.jpg) | ![The great Mandragora](docs/images/area-mandragora-boss.jpg) |
@@ -68,6 +110,16 @@ The game runs, from the title screen through its levels, with sound. **There is 
 - [RecompLauncher](recomplauncher.json) setup in one step, with the settings above.
 
 Press both sticks in (L3 + R3) in game for the PC options.
+
+## What has been tested
+
+- All 128 scenes of the game run, at 16:9 and 32:9, without untranslated code. This is checked by a program that visits each one, not by a person playing from start to end.
+- Hundreds of random jumps between levels leave nothing behind: the game's free memory is the same after each.
+- Saving in a level and continuing from it.
+- Every resolution from 1x to 12x, and 120 fps, on Linux with an AMD card.
+- The Windows build was tested with Wine, and its setup step on Windows itself. It has not been played on a Windows PC yet.
+
+Please open an [issue](../../issues) for anything that looks wrong, with the level's name.
 
 ## Building from source
 

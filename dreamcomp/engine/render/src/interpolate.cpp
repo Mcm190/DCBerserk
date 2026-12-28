@@ -225,27 +225,29 @@ bool blend_frames(const Frame &older, const Frame &newer, const BlendOptions &op
                   std::vector<StripPair> &pairs, Frame &out, BlendStats &stats) {
     out = newer;
     stats = BlendStats{};
-    stats.match = match_frames(older, newer, opt.window, pairs);
-    // Camera cut test: the median movement of paired, on-screen first vertices.
-    std::vector<float> motion;
-    motion.reserve(pairs.size());
-    for (const auto &p : pairs) {
-        const Vertex &va = older.vertices[older.lists[p.list][p.a].first];
-        const Vertex &vb = newer.vertices[newer.lists[p.list][p.b].first];
-        if (vb.x >= 0.0f && vb.x <= 640.0f && vb.y >= 0.0f && vb.y <= 480.0f)
-            motion.push_back(std::hypot(vb.x - va.x, vb.y - va.y));
+    if (!opt.same_pairs) {
+        stats.match = match_frames(older, newer, opt.window, pairs);
+        // Camera cut test: the median movement of paired, on-screen first vertices.
+        std::vector<float> motion;
+        motion.reserve(pairs.size());
+        for (const auto &p : pairs) {
+            const Vertex &va = older.vertices[older.lists[p.list][p.a].first];
+            const Vertex &vb = newer.vertices[newer.lists[p.list][p.b].first];
+            if (vb.x >= 0.0f && vb.x <= 640.0f && vb.y >= 0.0f && vb.y <= 480.0f)
+                motion.push_back(std::hypot(vb.x - va.x, vb.y - va.y));
+        }
+        if (!motion.empty()) {
+            std::nth_element(motion.begin(), motion.begin() + motion.size() / 2, motion.end());
+            stats.median_motion = motion[motion.size() / 2];
+        }
+        if (stats.median_motion > opt.cut_median) {
+            stats.cut = true;
+            return false;
+        }
+        // Keep the ordered probe above for cuts; refine real scene correspondence
+        // only after establishing continuity.
+        stats.match = match_spatial(older, newer, pairs);
     }
-    if (!motion.empty()) {
-        std::nth_element(motion.begin(), motion.begin() + motion.size() / 2, motion.end());
-        stats.median_motion = motion[motion.size() / 2];
-    }
-    if (stats.median_motion > opt.cut_median) {
-        stats.cut = true;
-        return false;
-    }
-    // Keep the ordered probe above for cuts; refine real scene correspondence
-    // only after establishing continuity.
-    stats.match = match_spatial(older, newer, pairs);
     std::vector<bool> blended(out.vertices.size(), false);
     const float t = opt.t;
     for (const auto &p : pairs) {
@@ -357,8 +359,24 @@ bool blend_frames(const Frame &older, const Frame &newer, const BlendOptions &op
     for (std::size_t i = 0; i < newer.vertices.size(); ++i)
         if (used[i])
             corners[root(i)].push_back(i);
+    // Corners whose own pairs agree on where they were: what the others are carried by.
+    std::vector<std::size_t> agreed;
+    std::vector<std::size_t> loose;
     for (const auto &entry : corners) {
         const auto &indices = entry.second;
+        if (std::any_of(indices.begin(), indices.end(), [&](auto i) { return spatial[i]; }) &&
+            newer.vertices[indices.front()].z > 0) {
+            const Vertex *seen_at = nullptr;
+            bool apart = false;
+            for (auto i : indices) {
+                if (!blended[i]) continue;
+                const auto &v = out.vertices[i];
+                if (!seen_at) seen_at = &v;
+                else apart |= std::abs(v.x - seen_at->x) > 0.001f || std::abs(v.y - seen_at->y) > 0.001f ||
+                              std::abs(v.z - seen_at->z) > std::max(0.000001f, std::abs(seen_at->z) * 0.00001f);
+            }
+            (seen_at && !apart ? agreed : loose).push_back(indices.front());
+        }
         if (indices.size() < 2)
             continue;
         if (std::none_of(indices.begin(), indices.end(), [&](auto i) { return spatial[i]; }))
@@ -387,6 +405,81 @@ bool blend_frames(const Frame &older, const Frame &newer, const BlendOptions &op
             out.vertices[i].y = position.y;
             out.vertices[i].z = position.z;
         }
+    }
+    // A corner without a usable pair does not stay at its place in the newer frame while everything
+    // around it is drawn part of the way: a fast body near the camera would come apart. It is carried
+    // by the nearest corners that have one, at a similar depth, in the space before projection.
+    struct Anchor {
+        float x, y, z;
+        double px, py, w;  // the way to the blended frame: x/z, y/z, 1/z
+        std::size_t corner;
+    };
+    constexpr int carry_cells_x = 24, carry_cells_y = 18;  // 40 pixels, from -160 to 800 and -120 to 600
+    std::vector<std::vector<Anchor>> anchors(carry_cells_x * carry_cells_y);
+    auto carry_x = [](float x) { return int(std::floor((x + 160.f) / 40.f)); };
+    auto carry_y = [](float y) { return int(std::floor((y + 120.f) / 40.f)); };
+    for (auto i : agreed) {
+        const Vertex &n = newer.vertices[i], &o = out.vertices[i];
+        const int cx = carry_x(n.x), cy = carry_y(n.y);
+        if (cx < 0 || cy < 0 || cx >= carry_cells_x || cy >= carry_cells_y || !(o.z > 0)) continue;
+        anchors[std::size_t(cy * carry_cells_x + cx)].push_back(
+            {n.x, n.y, n.z, double(o.x) / o.z - double(n.x) / n.z, double(o.y) / o.z - double(n.y) / n.z,
+             1.0 / o.z - 1.0 / n.z, root(i)});
+    }
+    std::vector<std::pair<float, const Anchor *>> near_by;
+    auto carried = [&](std::size_t i) {
+        Vertex v = newer.vertices[i];
+        if (!spatial[i] || !(v.z > 0) || !std::isfinite(v.x) || !std::isfinite(v.y)) return v;
+        near_by.clear();
+        const int cx = std::clamp(carry_x(std::clamp(v.x, -160.f, 799.f)), 0, carry_cells_x - 1);
+        const int cy = std::clamp(carry_y(std::clamp(v.y, -120.f, 599.f)), 0, carry_cells_y - 1);
+        const auto own = root(i);
+        for (int ring = 0; ring <= 3; ++ring) {
+            for (int y = std::max(0, cy - ring); y <= std::min(carry_cells_y - 1, cy + ring); ++y)
+                for (int x = std::max(0, cx - ring); x <= std::min(carry_cells_x - 1, cx + ring); ++x) {
+                    if (std::max(std::abs(x - cx), std::abs(y - cy)) != ring) continue;
+                    for (const auto &a : anchors[std::size_t(y * carry_cells_x + x)]) {
+                        if (a.corner == own) continue;
+                        const float dz = (a.z - v.z) / std::max(a.z, v.z);
+                        if (std::abs(dz) > .1f) continue;
+                        const float dx = a.x - v.x, dy = a.y - v.y;
+                        near_by.push_back({dx * dx + dy * dy + 640.f * 640.f * dz * dz, &a});
+                    }
+                }
+            if (ring && near_by.size() >= 12) break;
+        }
+        if (near_by.size() < 3) return v;
+        const std::size_t count = std::min<std::size_t>(12, near_by.size());
+        std::partial_sort(near_by.begin(), near_by.begin() + count, near_by.end(),
+                          [](const auto &a, const auto &b) { return a.first < b.first; });
+        // A wrongly paired neighbour is an outlier: only those near the median count.
+        std::array<double, 12> values;
+        auto median = [&](auto member) {
+            for (std::size_t k = 0; k < count; ++k) values[k] = near_by[k].second->*member;
+            std::nth_element(values.begin(), values.begin() + count / 2, values.begin() + count);
+            return values[count / 2];
+        };
+        const double mx = median(&Anchor::px), my = median(&Anchor::py), mw = median(&Anchor::w);
+        double sx = 0, sy = 0, sw = 0, sum = 0;
+        for (std::size_t k = 0; k < count; ++k) {
+            const auto &a = *near_by[k].second;
+            if (std::hypot(a.px - mx, a.py - my) * v.z > 12.0 && k) continue;
+            if (std::hypot(a.px - mx, a.py - my) * v.z > 24.0) continue;
+            const double weight = 1.0 / (4.0 + near_by[k].first);
+            sx += a.px * weight, sy += a.py * weight, sw += a.w * weight, sum += weight;
+        }
+        if (!(sum > 0)) sx = mx, sy = my, sw = mw, sum = 1;
+        const double w = 1.0 / v.z + sw / sum;
+        if (!(w > 0)) return v;
+        const double x = (double(v.x) / v.z + sx / sum) / w, y = (double(v.y) / v.z + sy / sum) / w;
+        if (!std::isfinite(x) || !std::isfinite(y)) return v;
+        v.x = float(x), v.y = float(y), v.z = float(1.0 / w);
+        return v;
+    };
+    for (auto i : loose) {
+        const Vertex v = carried(i);
+        for (auto k : corners[root(i)])
+            out.vertices[k].x = v.x, out.vertices[k].y = v.y, out.vertices[k].z = v.z;
     }
     // Partial matches can fold triangles or bend a planar strip (for example an
     // exterior wall into its interior lining). Restore unsafe surfaces and every
@@ -566,10 +659,11 @@ bool blend_frames(const Frame &older, const Frame &newer, const BlendOptions &op
             if (restored[corner])
                 continue;
             restored[corner] = true;
+            const Vertex v = carried(corner);
             for (auto i : members[corner]) {
-                out.vertices[i].x = newer.vertices[corner].x;
-                out.vertices[i].y = newer.vertices[corner].y;
-                out.vertices[i].z = newer.vertices[corner].z;
+                out.vertices[i].x = v.x;
+                out.vertices[i].y = v.y;
+                out.vertices[i].z = v.z;
             }
             for (auto neighbor : incident[corner])
                 if (!queued[neighbor]) {
