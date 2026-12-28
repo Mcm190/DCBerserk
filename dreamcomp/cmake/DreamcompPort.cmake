@@ -70,9 +70,17 @@ struct PortIcon {
   if(ARG_ICON_ICO AND WIN32)
     get_filename_component(_ico ${ARG_ICON_ICO} ABSOLUTE)
     set(_rc ${CMAKE_CURRENT_BINARY_DIR}/${id}_icon.rc)
+    # The manifest makes UTF-8 the program's code page (Windows 10 1903 and later): paths are plain
+    # strings here, and without it a disc or a user name outside the PC's own code page cannot be opened.
+    # MSVC links a manifest of its own; a second one would collide with it.
+    set(_manifest ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/windows.manifest)
+    set(_manifest_rc "")
+    if(NOT MSVC)
+      set(_manifest_rc "1 24 \"${_manifest}\"\n")
+    endif()
     # Resource 1: the first icon, which Explorer shows and SDL3 loads as the window class icon.
-    file(CONFIGURE OUTPUT ${_rc} CONTENT "1 ICON \"${_ico}\"\n")
-    set_source_files_properties(${_rc} PROPERTIES OBJECT_DEPENDS ${_ico})
+    file(CONFIGURE OUTPUT ${_rc} CONTENT "1 ICON \"${_ico}\"\n${_manifest_rc}")
+    set_source_files_properties(${_rc} PROPERTIES OBJECT_DEPENDS "${_ico};${_manifest}")
     target_sources(${id}_boot PRIVATE ${_rc})
   endif()
   # A linker map beside the executable: a crash report's "module + offset" (boot_main.cpp's
