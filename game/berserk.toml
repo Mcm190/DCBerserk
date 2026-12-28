@@ -1,0 +1,57 @@
+# Berserk: Millennium Falcon Arc - Chapter of the Flowers of Oblivion (Japan), T-2101M V1.001, with the
+# English fan translation v1.1 -- dreamcomp game config.
+# Format: dreamcomp/engine/docs/game-config.md. Measured on the owner's disc; never commit disc data.
+
+[game]
+id = "berserk"
+title = "Berserk"
+region = "J"
+product = "T2101M"
+
+[disc]
+sha1_1st_read = "f80ac557ff9b43a8f58192b03dd52deaa9ba1941"
+gdrom = true
+
+[binary]
+path = "extracted/fs/1ST_READ.BIN"   # written by dc.py setup, git-ignored
+load_address = 0x8C010000
+link_address = 0x0C010000
+entry = 0x8C010000
+
+[functions]
+pointers = true
+sweep = true
+extra = [0x0C112A14, 0x0C112A5E, 0x0C112AF0, 0x0C112AFA, 0x0C112B36, 0x0C112BAE, 0x0C112C42, 0x0C112C52]
+
+# Exception and interrupt stubs, copied to VBR (0x8C000000) at boot. They keep registers in their own literals.
+[[relocations]]
+source = 0x0C0E1AD8
+size = 0x34
+dest = 0x8C000000
+entries = [0x8C000000]
+no_fold = true
+[[relocations]]
+source = 0x0C0E1A44
+size = 0x38
+dest = 0x8C000100
+entries = [0x8C000100]
+no_fold = true
+[[relocations]]
+source = 0x0C0E1A44
+size = 0x38
+dest = 0x8C000400
+entries = [0x8C000400]
+no_fold = true
+[[relocations]]
+source = 0x0C0E1A7C
+size = 0x5C
+dest = 0x8C000600
+entries = [0x8C000600]
+no_fold = true
+
+# Native code of the port called from the translated game (src/widescreen.cpp). A name added here needs its
+# forwarder in gamelib/gamelib.cpp and its entry in gamelib/gamelib_abi.h too.
+[hooks]
+0x0C0B432C = "bk_set_camera"        # njSetCamera (r4 camera)
+0x0C0B6664 = "bk_set_aspect@exit"   # njSetAspect (fr4 x, fr5 y)
+0x0C0765EE = "bk_stage@entry"       # the stage object's constructor (r4 object, r5 scene)
