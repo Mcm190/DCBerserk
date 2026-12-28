@@ -107,11 +107,7 @@ struct Tour {
             }
         if (asked && t % 600 == 0) {
             dream::host::dev_screenshot = "stuck.ppm";
-            std::printf("tour: skip %u wait %u over %u fade %u free %u\n", m.read32(g + 3296), m.read32(0x0C11DF58), m.read32(0x0C11DF0C), m.read32(0x0C11DED0), m.read32(0x0C11DF3C));
-            const unsigned guts = m.read32(g + 3252);
-            std::printf("tour: still in %d: cutscene %d ending %u pause %u health %d end %u step %u\n", scene, static_cast<int>(m.read32(g + 3276)),
-                        m.read32(g + 3304), m.read32(g + 3316), (guts >> 24 & 0x1F) == 0x0C ? static_cast<int>(m.read32(guts + 112)) : -1,
-                        m.read32(0x0C11DEEC), m.read32(g + 3348));
+            std::printf("tour: still in %d\n", scene);
         }
         if (t >= frames && !asked) {
             std::printf("tour: scene %d done, untranslated %llu\n", scene, (unsigned long long)sys.untranslated.total());
