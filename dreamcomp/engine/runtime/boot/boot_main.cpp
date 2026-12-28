@@ -1055,6 +1055,10 @@ struct Live {
             capture();
         if (screenshot_at.count(presented))
             screenshot();
+        if (!dream::host::dev_screenshot.empty()) {
+            screenshot_to(dream::host::dev_screenshot);
+            dream::host::dev_screenshot.clear();
+        }
         if (capture_at && presented == capture_at)
             capture();
         return true;
@@ -2775,9 +2779,9 @@ int main(int argc, char** argv) {
         }
 #endif
         for (auto* e : dream::host::extensions()) e->on_vblank(sys);
-        if (!scripted.empty()) {
+        if (!scripted.empty() || dream::host::dev_buttons) {
             const std::uint64_t f = sys.spg.frames();
-            std::uint16_t held = 0;
+            std::uint16_t held = dream::host::dev_buttons;
             for (const Press& p : scripted)
                 if (f >= p.from && f < p.to)
                     held |= p.bit;

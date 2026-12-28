@@ -46,6 +46,7 @@ bool dream_hook_entry_bk_set_camera(sh4::Ctx& c, Memory& m) { return g_in.enter_
 void dream_hook_exit_bk_set_camera(sh4::Ctx& c, Memory& m) { g_in.leave_set_camera(c, m); }
 void dream_hook_exit_bk_set_aspect(sh4::Ctx& c, Memory& m) { g_in.leave_set_aspect(c, m); }
 bool dream_hook_entry_bk_stage(sh4::Ctx& c, Memory& m) { return g_in.enter_stage(c, m); }
+bool dream_hook_entry_bk_loop(sh4::Ctx& c, Memory& m) { return g_in.enter_loop(c, m); }
 }  // namespace dream::gen
 
 extern "C"

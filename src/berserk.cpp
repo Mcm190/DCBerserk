@@ -17,7 +17,8 @@
 #include "dreamcomp/port.h"
 #include "dreamcomp/settings.h"
 #include "devtools.h"
-#include "achievements.h"
+#include "levels.h"
+#include "scenes.h"
 #include "widescreen.h"
 #ifdef BK_GAME_LIBRARY
 #include "builder.h"
@@ -190,13 +191,17 @@ const dreamcomp::PortInfo kInfo = [] {
     p.early_args = early_args;
     p.players = 1;
     p.widescreen = bk::set_aspect;
-    p.on_start = bk::achievements_start;
-    p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) {
-#ifndef BK_GAME_LIBRARY
-        bk::dev_vblank(sys);
-#endif
-        bk::achievements_vblank(sys);
+    p.on_start = [](dream::System&, dreamcomp::Settings& settings) { bk::start_level(settings.get("start_level")); };
+    p.levels = {std::begin(bk::kLevels), std::end(bk::kLevels)};
+    p.levels_help = "Chosen while you are playing, it starts at once. Otherwise choose New Game on the title screen. "
+                    "Start skips the opening scene.<br/><br/>Saving then saves your progress from that level.";
+    p.play_level = [](const std::string& id) {
+        bk::start_level(id);
+        bk::play_level(id);
     };
+#ifndef BK_GAME_LIBRARY
+    p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) { bk::dev_vblank(sys); };
+#endif
     p.hud.enabled = true;
     // The game draws its 2D pieces as flat polygons at 1/w 0.9 and up, in front of all 3D: its flat
     // 3D pieces are near 0.0004 (docs/GAME-INTERNALS.md "2D pieces").

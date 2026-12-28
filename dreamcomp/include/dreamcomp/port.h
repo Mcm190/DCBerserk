@@ -104,6 +104,14 @@ struct PortInfo {
     // Relative to the game config directory; executable revisions may use different textures.
     const char* hud_overrides_file = "hud_overrides.ini";
 
+    // A level select: with any levels listed, the options menu has a Levels tab (docs/FRONTEND.md). The
+    // choice is kept in the setting `start_level` ("" = from the beginning). `play_level` is called on the
+    // guest thread when one is chosen while the game runs. `help` is RML, `group` a heading.
+    struct Level { const char* id; const char* group; const char* label; const char* help; };
+    std::vector<Level> levels;
+    const char* levels_help = "";
+    void (*play_level)(const std::string& id) = nullptr;
+
     // Anything else the port wants each vblank (cheats, debug overlays...).
     void (*on_vblank)(dream::System& sys, Settings& settings) = nullptr;
     // On the guest thread after the in-game settings menu applies a draft.

@@ -342,6 +342,11 @@ struct Overlay::Impl {
                     ctx.applied();
             });
         };
+        host.play_level = [this](std::string id) {
+            post([id] {
+                if (port() && port()->play_level) port()->play_level(id);
+            });
+        };
         host.bindings_path = [] {
             const auto& hc = dream::host::host_controls();
             return hc.bindings_path ? hc.bindings_path() : std::string();

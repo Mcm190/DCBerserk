@@ -43,6 +43,7 @@ struct UiHost {
     std::function<void()> exit_game;      // quit the program
     std::function<void()> open_bindings;  // InGame: the engine's controller screen
     std::function<void()> applied;        // after Apply: settings that apply live
+    std::function<void(std::string)> play_level;  // InGame: a level chosen in the Levels tab
     // The controller bindings file (empty: the engine's default) and, after the Controls tab
     // rewrote it, a call to make the running game use it.
     std::function<std::string()> bindings_path;
@@ -111,6 +112,8 @@ private:
     std::string tab_graphics();
     std::string tab_sound();
     std::string tab_mods();
+    std::string tab_levels();
+    int tab_count() const;  // the Levels tab only with a port that lists levels
     std::string row_cycle(const std::string& key, const std::string& name, const std::string& value,
                           const std::string& help, bool live);
     // RecompFrontend's option row: the name, then every choice in a row; the selected one white

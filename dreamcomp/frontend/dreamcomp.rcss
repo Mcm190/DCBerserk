@@ -273,6 +273,9 @@ body.ingame #panel { background-color: rgba(8, 12, 22, 228); }
 }
 .prow.pending .plabel { color: #8fd0ff; }
 .prow.dim .plabel { color: #5d6880; }
+.prow.level { height: 46dp; }
+.prow.level .plabel { font-size: 19dp; }
+.prow.chosen .plabel { color: #8fd0ff; }
 .pvalue {
 	flex: 0 0 auto;
 	display: flex;

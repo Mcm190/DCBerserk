@@ -6,39 +6,84 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Berserk (USA) Dreamcast disc image (.cue, .gdi, .chd or .cdi)",
-      "help": "Needs exactly the Dreamcast USA release: MK-51035, V1.004. European, Japanese and other versions do not work. Pick the .cue or .gdi file itself and keep its track files beside it.",
+      "label": "Your Berserk Dreamcast disc image with the English patch v1.1 (.gdi, .cue, .chd or .cdi)",
+      "help": "Needs exactly this disc: Berserk: Millennium Falcon Arc (Japan), T-2101M, V1.001, with the English translation patch v1.1 applied. The unpatched Japanese disc, other patch versions and the PlayStation 2 game do not work. Pick the .gdi or .cue file itself and keep its track files beside it.",
       "formats": [
-        { "type": "file", "extensions": ["cue", "gdi", "chd", "cdi"] }
+        {
+          "type": "file",
+          "extensions": [
+            "cue",
+            "gdi",
+            "chd",
+            "cdi"
+          ]
+        }
       ]
     }
   ],
   "start": {
-    "program": ["DCBerserk.exe", "AppRun"],
-    "args": ["--no-launcher", "--window", "--data", "{data}", "--rom={input:game}"]
+    "program": [
+      "DCBerserk.exe",
+      "AppRun"
+    ],
+    "args": [
+      "--no-launcher",
+      "--window",
+      "--data",
+      "{data}",
+      "--rom={input:game}"
+    ]
   },
   "prepare": {
-    "program": ["DCBerserk.exe", "AppRun"],
-    "args": ["--prepare", "--data", "{data}", "--rom={input:game}"],
+    "program": [
+      "DCBerserk.exe",
+      "AppRun"
+    ],
+    "args": [
+      "--prepare",
+      "--data",
+      "{data}",
+      "--rom={input:game}"
+    ],
     "label": "Build the game from your disc",
-    "done": ["{data}/gamecode/berserk_game.stamp"]
+    "done": [
+      "{data}/gamecode/berserk_game.stamp"
+    ]
   },
   "config": [
     {
       "id": "main",
       "format": "ini",
-      "file": [{ "path": "{data}/settings.ini" }]
+      "file": [
+        {
+          "path": "{data}/settings.ini"
+        }
+      ]
     }
   ],
-  "saves": ["{data}/vmu_a1.bin"],
+  "saves": [
+    "{data}/vmu_a1.bin"
+  ],
   "folders": {
-    "game": [{ "path": "{data}/gamecode" }],
-    "saves": [{ "path": "{data}" }],
-    "logs": [{ "path": "{data}" }]
+    "game": [
+      {
+        "path": "{data}/gamecode"
+      }
+    ],
+    "saves": [
+      {
+        "path": "{data}"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}"
+      }
+    ]
   },
   "exit_codes": {
     "2": "That disc image can't be read. Use a .cue (with its .bin files), .gdi, .chd or .cdi.",
-    "3": "That's a different game or release. This needs Berserk (USA) for Dreamcast, MK-51035, V1.004.",
+    "3": "That's a different game or release. This needs Berserk: Millennium Falcon Arc (Japan) for Dreamcast, T-2101M, V1.001, patched with the English translation v1.1.",
     "4": "Building the game was cancelled.",
     "5": "The game code couldn't be built or loaded. setup.log in the game's data folder says why."
   },
@@ -91,7 +136,9 @@
         { "label": "At the edges", "set": { "hud_layout": "edges" } }
       ],
       "defaults": { "hud_layout": "center" },
-      "when": { "aspect": "expanded" }
+      "when": {
+        "aspect": "expanded"
+      }
     },
     {
       "id": "frame_rate",
@@ -105,17 +152,6 @@
       "defaults": { "fps": "auto" }
     },
     {
-      "id": "draw_distance",
-      "label": "Draw distance",
-      "help": "How far away the city is drawn. Traffic and people appear where they always did.",
-      "choices": [
-        { "label": "Original", "set": { "draw_distance": "1" } },
-        { "label": "2x", "set": { "draw_distance": "2" } },
-        { "label": "3x", "set": { "draw_distance": "3" } }
-      ],
-      "defaults": { "draw_distance": "1" }
-    },
-    {
       "id": "show_fps",
       "label": "FPS counter",
       "choices": [
@@ -123,6 +159,67 @@
         { "label": "On", "set": { "show_fps": "true" } }
       ],
       "defaults": { "show_fps": "false" }
+    },
+    {
+      "id": "start_level",
+      "label": "New Game starts at",
+      "help": "Level select: New Game begins at this level. In game, L3 + R3 opens the same list and jumps there at once.",
+      "choices": [
+        { "label": "The beginning", "set": { "start_level": "" } },
+        { "label": "The road: The wagon", "set": { "start_level": "1" } },
+        { "label": "The road: The wagon, second wave", "set": { "start_level": "3" } },
+        { "label": "Balzac's town: The Mandragoran in the street", "set": { "start_level": "7" } },
+        { "label": "Balzac's town: The laboratory", "set": { "start_level": "15" } },
+        { "label": "Balzac's town: The dungeon corridor", "set": { "start_level": "17" } },
+        { "label": "Balzac's town: The town at night", "set": { "start_level": "21" } },
+        { "label": "Balzac's town: The town gate at night", "set": { "start_level": "22" } },
+        { "label": "Balzac's town: The back alley", "set": { "start_level": "23" } },
+        { "label": "The way to the village: The graveyard", "set": { "start_level": "27" } },
+        { "label": "The way to the village: The cave", "set": { "start_level": "28" } },
+        { "label": "The way to the village: The forest", "set": { "start_level": "32" } },
+        { "label": "The way to the village: The forest cliffs", "set": { "start_level": "34" } },
+        { "label": "The way to the village: The ravine", "set": { "start_level": "36" } },
+        { "label": "The way to the village: The misty hollow", "set": { "start_level": "38" } },
+        { "label": "The way to the village: The misty hollow, ambush", "set": { "start_level": "40" } },
+        { "label": "The way to the village: The rock pass", "set": { "start_level": "42" } },
+        { "label": "The way to the village: The deep forest", "set": { "start_level": "44" } },
+        { "label": "The way to the village: The deep forest, ambush", "set": { "start_level": "46" } },
+        { "label": "The village: The village well", "set": { "start_level": "48" } },
+        { "label": "The village: The bell tower stairs", "set": { "start_level": "61" } },
+        { "label": "The village: The bell tower", "set": { "start_level": "63" } },
+        { "label": "The village: The flower cave", "set": { "start_level": "65" } },
+        { "label": "The village: The overgrown woods", "set": { "start_level": "66" } },
+        { "label": "The village: Boss: the great Mandragora", "set": { "start_level": "69" } },
+        { "label": "The village: Boss: the burning village", "set": { "start_level": "72" } },
+        { "label": "The burning town: The burning gate", "set": { "start_level": "76" } },
+        { "label": "The burning town: The burning street", "set": { "start_level": "77" } },
+        { "label": "The burning town: The stair alley", "set": { "start_level": "79" } },
+        { "label": "The burning town: The stair alley, upper steps", "set": { "start_level": "81" } },
+        { "label": "The burning town: The long stairs", "set": { "start_level": "83" } },
+        { "label": "The burning town: The castle wall", "set": { "start_level": "85" } },
+        { "label": "The burning town: The fountain court", "set": { "start_level": "87" } },
+        { "label": "Balzac's castle: The castle road", "set": { "start_level": "89" } },
+        { "label": "Balzac's castle: The castle gate", "set": { "start_level": "90" } },
+        { "label": "Balzac's castle: The ramparts", "set": { "start_level": "92" } },
+        { "label": "Balzac's castle: The burning yard", "set": { "start_level": "95" } },
+        { "label": "Balzac's castle: The outer wall", "set": { "start_level": "97" } },
+        { "label": "Balzac's castle: The yard, second fight", "set": { "start_level": "98" } },
+        { "label": "Balzac's castle: The spiral stairs", "set": { "start_level": "100" } },
+        { "label": "Balzac's castle: The torture chamber", "set": { "start_level": "102" } },
+        { "label": "Balzac's castle: The tunnel", "set": { "start_level": "103" } },
+        { "label": "Balzac's castle: The old dungeon", "set": { "start_level": "105" } },
+        { "label": "Balzac's castle: The lower dungeon", "set": { "start_level": "106" } },
+        { "label": "Balzac's castle: The lower dungeon, second fight", "set": { "start_level": "108" } },
+        { "label": "Balzac's castle: The chain room", "set": { "start_level": "109" } },
+        { "label": "Balzac's castle: The gallery stairs", "set": { "start_level": "110" } },
+        { "label": "Balzac's castle: The gallery", "set": { "start_level": "112" } },
+        { "label": "Balzac's castle: The chequered hall", "set": { "start_level": "114" } },
+        { "label": "The end: Boss: Balzac's hall", "set": { "start_level": "116" } },
+        { "label": "The end: The corridor to the garden", "set": { "start_level": "119" } },
+        { "label": "The end: Boss: the great tree", "set": { "start_level": "121" } },
+        { "label": "The end: The last fight", "set": { "start_level": "124" } }
+      ],
+      "defaults": { "start_level": "" }
     },
     {
       "id": "present_with",
@@ -150,7 +247,13 @@
       "id": "volume",
       "label": "Volume",
       "group": "Sound",
-      "slider": { "key": "volume", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "slider": {
+        "key": "volume",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "format": "%d"
+      },
       "defaults": { "volume": "100" }
     },
     {
@@ -168,11 +271,22 @@
       "id": "rumble",
       "label": "Rumble strength",
       "group": "Controllers",
-      "slider": { "key": "rumble", "min": 0, "max": 100, "step": 10, "format": "%d" },
+      "slider": {
+        "key": "rumble",
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "format": "%d"
+      },
       "defaults": { "rumble": "100" }
     }
   ],
   "actions": [
-    { "id": "saves", "label": "Saves and settings", "help": "Your memory card and settings file.", "open": "saves" }
+    {
+      "id": "saves",
+      "label": "Saves and settings",
+      "help": "Your memory card and settings file.",
+      "open": "saves"
+    }
   ]
 }

@@ -50,7 +50,7 @@ jobs:
           tools/fetch_linux_deps.sh
       - name: Build
         run: |
-          cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DCT_ZIG_DIR="$PWD/build/zig" \
+          cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DBK_ZIG_DIR="$PWD/build/zig" \
             -DCMAKE_PREFIX_PATH="$PWD/build/linux-deps" -DVulkan_INCLUDE_DIR="$PWD/build/linux-deps/include"
           cmake --build build/linux
       - name: Package
@@ -94,7 +94,7 @@ jobs:
       - name: Build
         run: |
           cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/zig-windows.cmake" -DCT_ZIG_DIR="$PWD/build/zig-windows"
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/zig-windows.cmake" -DBK_ZIG_DIR="$PWD/build/zig-windows"
           cmake --build build-win
       - name: Package
         run: |

@@ -18,6 +18,7 @@ bool dream_hook_entry_bk_set_camera(sh4::Ctx& c, Memory& m);  // widescreen.cpp
 void dream_hook_exit_bk_set_camera(sh4::Ctx& c, Memory& m);   // widescreen.cpp
 void dream_hook_exit_bk_set_aspect(sh4::Ctx& c, Memory& m);   // widescreen.cpp
 bool dream_hook_entry_bk_stage(sh4::Ctx& c, Memory& m);       // scenes.cpp
+bool dream_hook_entry_bk_loop(sh4::Ctx& c, Memory& m);
 }
 
 namespace bk::gamelib {
@@ -77,6 +78,7 @@ Handle init(const std::filesystem::path& file, GamelibExports& out, std::string&
     in.leave_set_camera = &dream::gen::dream_hook_exit_bk_set_camera;
     in.leave_set_aspect = &dream::gen::dream_hook_exit_bk_set_aspect;
     in.enter_stage = &dream::gen::dream_hook_entry_bk_stage;
+    in.enter_loop = &dream::gen::dream_hook_entry_bk_loop;
     out = GamelibExports{};
     out.abi = kGamelibAbi;
     out.size = sizeof out;

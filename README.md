@@ -1,96 +1,73 @@
-# Berserk Recompiled
+# DCBerserk
 
-A static recompilation of **Berserk** (Sega, Dreamcast, 2000) for Windows and Linux. The game's SH-4 code is translated to C++ and compiled for your PC, on your PC, from your own disc.
+A static recompilation of **Berserk: Millennium Falcon Arc – Chapter of the Flowers of Oblivion** (Dreamcast, 1999) for Windows and Linux, in English. The game's SH-4 code is translated to C++ and compiled for your PC, on your PC, from your own disc.
 
-![Axel jumps into his cab, at 21:9](docs/images/hero-21x9.jpg)
+![A Mandragoran in the streets of Balzac's town](docs/images/area-mandragoran.jpg)
 
 **No game code or data is in this repository or in any build of it.** You need your own dump of the disc.
 
-## The version you need
+## The exact version you need
 
-Exactly this one: **Berserk (USA) for Dreamcast, MK-51035, V1.004**. 
-
-| | |
-|---|---|
-| Region | USA (NTSC-U) |
-| Product number | `MK-51035` |
-| Version | `V1.004`, dated 1999-12-19 in the disc header |
-| Formats | `.cue` with its `.bin` files, `.gdi` with its tracks, `.chd` or `.cdi` |
-| SHA-1 of `1ST_READ.BIN` on the disc | `8b5bd2a2380799e4e1de46cf801c352fd90c2f3e` |
-
-European, Japanese and other versions do not work, nor do the arcade, PS2, GameCube, PC or Xbox 360 games. The launcher checks your disc and tells you if it is the wrong one.
-
-## Download
-
-Get the latest version from [Releases](../../releases/latest).
-
-- **Windows:** unzip the `.zip` and run `DCBerserk.exe`.
-- **Linux:** `chmod +x` the AppImage and run it.
-
-Choose your disc image in the launcher, or drop it on the window. The game is built from it once: about 40 seconds on a 16-thread PC, longer on slower ones. You need a graphics card with Vulkan and 1.5 GB of free space for the build.
-
-![The launcher](docs/images/launcher.jpg)
-
-![The game being built from your disc](docs/images/setup.jpg)
-
-## Screenshots
-
-Ultrawide widens the view instead of stretching it, and nothing disappears at the old 4:3 edges.
-
-![Driving at 21:9](docs/images/ultrawide-21x9.jpg)
-
-At 32:9, with the HUD out at the edges:
-
-![Driving at 32:9 with the HUD at the edges](docs/images/ultrawide-32x9.jpg)
-
-Pressing both sticks in (L3 + R3) opens the PC options at any time:
-
-![Graphics options over the game: resolution, aspect ratio, window mode, frame rate, FPS counter](docs/images/options-graphics.jpg)
-
-The city can be drawn two or three times as far away:
-
-![The same street at the original draw distance and at 3x](docs/images/draw-distance.jpg)
-
-![Looking for a customer](docs/images/customer-21x9.jpg)
-
-![Sparks on the hills](docs/images/attract-hills.jpg)
-
-![A customer beside the cab](docs/images/attract-fare.jpg)
-
-![The street to the ferris wheel](docs/images/attract-wheel.jpg)
-
-![Downtown from above](docs/images/attract-downtown.jpg)
-
-![Crazy Box 1-1, on the ramp](docs/images/crazy-box-ramp.jpg)
-
-![Crazy Box 1-1, in the air](docs/images/crazy-box-jump.jpg)
-
-The game's own menus:
+> **Berserk: Millennium Falcon Arc – Chapter of the Flowers of Oblivion** (ベルセルク 千年帝国の鷹篇 喪失花の章)<br>
+> Dreamcast, **Japan**, product number **T-2101M**, version **V1.001**<br>
+> with the **English translation patch, version 1.1**, applied to it
 
 | | |
 |---|---|
-| ![Title screen](docs/images/title.jpg) | ![Mode selection](docs/images/mode-select.jpg) |
-| ![Choosing Axel](docs/images/cabbie.jpg) | ![The launcher's settings](docs/images/launcher-settings.jpg) |
+| Console and region | Dreamcast, Japan (NTSC-J), one GD-ROM |
+| Product number | `T2101M` in the disc header (T-2101M on the case) |
+| Disc version | `V1.001`, dated 1999-11-04 in the disc header |
+| Patch | the English fan translation, **v1.1**. The title screen then says "English Patch v1.1" |
+| Formats | `.gdi` with its tracks, `.cue` with its `.bin` files, `.chd` or `.cdi` |
+| SHA-1 of `1ST_READ.BIN` on the patched disc | `f80ac557ff9b43a8f58192b03dd52deaa9ba1941` |
+
+**The last line decides.** The launcher reads that file from your disc and tells you if it is not this one.
+
+The patched `.gdi` dump this was made with:
+
+| File | Size | SHA-1 |
+|---|---|---|
+| `disc.gdi` | 87 | `f154b4225c3eeba3a888c582bd2295cc82f4ea0d` |
+| `track01.bin` | 1,825,152 | `abfc9eee38853e5c1741c7e6e891ace96d6971b1` |
+| `track02.raw` | 11,052,048 | `df76fac6035920f2046b39a7e1ff049ff40699a2` |
+| `track03.bin` | 1,185,760,800 | `0861d02ff4feb9c6ca578708e2544bfdb224a71a` |
+
+These do **not** work:
+
+- the Japanese disc without the patch, or with another version of it
+- *Sword of the Berserk: Guts' Rage*, the American and European release of this game
+- the PlayStation 2 game, which is a different one
+
+The patch is not included here and there is nothing else to install. Dump your disc, apply the patch, and give the launcher the result.
+
+## Status
+
+The game runs, from the title screen through its levels, with sound. **There is no finished release yet**; it is still being tested. See [Releases](../../releases) for when there is.
+
+## Areas
+
+| | |
+|---|---|
+| ![Guts defends a wagon from bandits](docs/images/area-wagon.jpg) | ![The town gate at night, with Puck](docs/images/area-town-night.jpg) |
+| ![The graveyard](docs/images/area-graveyard.jpg) | ![An ambush in the misty hollow](docs/images/area-hollow.jpg) |
+| ![The village well](docs/images/area-village.jpg) | ![The great Mandragora](docs/images/area-mandragora-boss.jpg) |
+| ![The burning gate](docs/images/area-burning-gate.jpg) | ![The fountain court](docs/images/area-fountain.jpg) |
+| ![The chequered hall](docs/images/area-hall.jpg) | ![The great tree](docs/images/area-great-tree.jpg) |
+
+![A cutscene in widescreen](docs/images/cutscene-wagon.jpg)
 
 ## Features
 
 - Native game code. The console's graphics and sound chips are emulated around it, with a Vulkan renderer.
 - 1x to 12x resolution (640x480 up to 5760 lines), windowed or fullscreen.
-- Widescreen and ultrawide, any window shape up to 32:9. Menus and other 2D screens stay 4:3.
+- Widescreen and ultrawide: the view gets wider, nothing is stretched. Menus and videos stay 4:3.
 - HUD in the middle, as on the console, or out at the edges.
 - The game's own 60 fps, or 120 with blended in-between frames on faster displays.
-- Draw distance: original, 2x or 3x. Traffic and people appear where they always did.
-- A small FPS counter.
-- On Windows, the picture can go to the screen through Vulkan or DirectX 12. The game is drawn with Vulkan either way.
+- **Level select** with every fighting area, in the launcher and in game.
 - Controller profiles, rumble and keyboard. Memory card saves.
-- For [RecompLauncher](recomplauncher.json): one-step setup, the settings above, and the twelve achievements of the Xbox 360 version.
+- [RecompLauncher](recomplauncher.json) setup in one step, with the settings above.
 
-## Known issues
-
-- The Windows version has been tested with the real game in Proton, with both Vulkan and DirectX 12, but not yet on a real Windows PC. There, CI runs only the setup step, with a small stand-in program.
-- The setup file and achievements have not been tried inside RecompLauncher itself. The achievements' rules were checked by forcing earnings and a Crazy Box clear in the game's memory. The S-license and Crazy Box finale ones have not been earned by real play.
-- Testing so far is mostly scripted driving in all three modes, over an hour and a half of game time. Not every Crazy Box stage has been played.
-- In widescreen, the picture behind some 2D screens (pause, Crazy Box's "try again?") goes back to 4:3 while they are up.
+Press both sticks in (L3 + R3) in game for the PC options.
 
 ## Building from source
 
@@ -98,19 +75,19 @@ You need CMake, Ninja, a C++20 compiler, SDL3, the Vulkan headers and loader, an
 
 ```sh
 tools/fetch_zig.sh linux
-cmake -S . -B build-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCT_ZIG_DIR="$PWD/build/zig"
+cmake -S . -B build-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DBK_ZIG_DIR="$PWD/build/zig"
 cmake --build build-host
 build-host/game/DCBerserk
 ```
 
-Choose your disc image (`.cue`, `.gdi`, `.chd` or `.cdi`) in the window, or drop it there. The first start builds the game from it.
+Choose your disc image in the window, or drop it there. The first start builds the game from it.
 
 For Windows, cross-compiled from Linux:
 
 ```sh
 tools/fetch_win_deps.sh && tools/fetch_zig.sh windows
 cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/zig-windows.cmake -DCT_ZIG_DIR="$PWD/build/zig-windows"
+  -DCMAKE_TOOLCHAIN_FILE=cmake/zig-windows.cmake -DBK_ZIG_DIR="$PWD/build/zig-windows"
 cmake --build build-win
 ```
 
@@ -118,22 +95,19 @@ cmake --build build-win
 
 | Folder | What |
 |---|---|
-| `src/` | the port: setup, widescreen, draw distance, settings, achievements |
+| `src/` | the port: setup, widescreen, level select, settings |
 | `gamelib/` | the glue compiled together with your game's code |
 | `game/` | the translator's configuration for this disc |
 | `dreamcomp/` | the framework: SH-4 translator, console hardware, renderer, launcher |
-| `lib/` | the Recomp Achievements library |
-| `tools/` | toolchain downloads, packaging and test bots |
-
-Facts about the game itself are in [docs/GAME-INTERNALS.md](docs/GAME-INTERNALS.md).
+| `tools/` | toolchain downloads, packaging, and the tour that visits every scene |
 
 ## Credits
 
-- **Sega** (Hitmaker / AM3): the original game.
+- **Yuke's** and **ASCII**: the original game. **Kentaro Miura**: *Berserk*.
+- The authors of the English translation patch.
 - [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) by danielgomesvieira2000: the porting framework, launcher and options menu.
 - dream-recomp by phobos665: the SH-4 translator, console hardware and Vulkan renderer dreamcomp is built on.
 - [Flycast](https://github.com/flyinghead/flycast): parts of the hardware emulation, and the widescreen address for this game.
-- [Recomp Achievements](lib/recomp_achievements), with [rcheevos](https://github.com/RetroAchievements/rcheevos) and cJSON.
 - SDL 3, RmlUi, FreeType, zig, zstd, libchdr, LZMA SDK, miniz and toml++. Licences: [licenses/](licenses) and [dreamcomp/THIRD_PARTY_NOTICES.md](dreamcomp/THIRD_PARTY_NOTICES.md).
 
-Licensed under the GPL, version 2 ([LICENSE](LICENSE)). Berserk is a trademark and copyright of Sega. This is an unofficial fan project, not affiliated with or endorsed by Sega. Screenshots are shown for identification only.
+Licensed under the GPL, version 2 ([LICENSE](LICENSE)). Berserk belongs to its owners. This is an unofficial fan project, not affiliated with or endorsed by them. Screenshots are shown for identification only.

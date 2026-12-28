@@ -30,6 +30,11 @@ struct KeyboardSample;
 
 namespace dream::host {
 
+// dreamcomp: what a title's test code may ask of the launcher, from the guest thread. `dev_buttons`
+// are held on pad 1 as --press does; `dev_screenshot` names a file for the next presented picture.
+inline std::uint16_t dev_buttons = 0;
+inline std::string dev_screenshot;
+
 class Extension {
 public:
     virtual ~Extension() = default;

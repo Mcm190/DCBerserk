@@ -55,3 +55,4 @@ no_fold = true
 0x0C0B432C = "bk_set_camera"        # njSetCamera (r4 camera)
 0x0C0B6664 = "bk_set_aspect@exit"   # njSetAspect (fr4 x, fr5 y)
 0x0C0765EE = "bk_stage@entry"       # the stage object's constructor (r4 object, r5 scene)
+0x0C032F60 = "bk_loop@entry"        # the outer loop, once a frame (r4 the game's state)

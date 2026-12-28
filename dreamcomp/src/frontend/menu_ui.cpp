@@ -25,8 +25,9 @@ constexpr const char* kTabs[][2] = {{"general", "General"},
                                     {"controls", "Controls"},
                                     {"graphics", "Graphics"},
                                     {"sound", "Sound"},
-                                    {"mods", "Mods"}};
-constexpr int kTabCount = 5;
+                                    {"mods", "Mods"},
+                                    {"levels", "Levels"}};
+constexpr int kTabCount = 6;
 
 // PromptFont code points, the same table RecompFrontend uses (recompinput/src/input_types.cpp):
 // Xbox-style face buttons, whatever the pad.
@@ -386,7 +387,7 @@ void MenuUi::show(const std::string& screen) {
 }
 
 void MenuUi::open_panel(const std::string& tab) {
-    for (int i = 0; i < kTabCount; ++i)
+    for (int i = 0; i < tab_count(); ++i)
         if (tab == kTabs[i][0])
             tab_ = i;
     if (!panel_ && mode_ == Mode::Pregame)
@@ -625,7 +626,10 @@ float MenuUi::draft_aspect() const {
     return draft_expanded() ? std::min(16.0f / 9.0f, cfg_.port->max_aspect) : 4.0f / 3.0f;
 }
 
+int MenuUi::tab_count() const { return cfg_.port && !cfg_.port->levels.empty() ? kTabCount : kTabCount - 1; }
+
 bool MenuUi::tab_has_settings(int tab) const {
+    if (tab == 5) return false;  // choosing a level acts at once
     return tab != 1 || (cfg_.port &&
         ((ctl_view_ == 0 && cfg_.port->mouse_camera) ||
          (cfg_.port->controller_camera && (ctl_view_ == 0 || ctl_device_ == 1))));
@@ -1122,10 +1126,29 @@ std::string MenuUi::tab_mods() {
     return s;
 }
 
+std::string MenuUi::tab_levels() {
+    std::string s, group;
+    const std::string now = cfg_.settings->get("start_level");
+    const auto row = [&](const std::string& id, const std::string& label, const std::string& help) {
+        const bool on = now == id;
+        const std::string el = "lv-" + (id.empty() ? std::string("story") : id_safe(id));
+        descs_[el] = {label, help + std::string(help.empty() ? "" : "<br/><br/>") + cfg_.port->levels_help, true};
+        s += "<div id=\"" + el + "\" class=\"prow level focusable" + (on ? " chosen" : "") + "\" act=\"level:" + esc(id) +
+             "\"><div class=\"plabel\">" + esc(label) + "</div><div class=\"pvalue\"><span class=\"inline-button\">" +
+             (on ? "Chosen" : "Play") + "</span></div><span class=\"pend\"></span></div>";
+    };
+    row("", "From the beginning", "New Game starts the story as usual.");
+    for (const auto& l : cfg_.port->levels) {
+        if (group != l.group) s += "<div class=\"psection\">" + esc(group = l.group) + "</div>";
+        row(l.id, l.label, l.help);
+    }
+    return s;
+}
+
 std::string MenuUi::page_panel() {
     descs_.clear();
     std::string s = "<div id=\"shade\"></div><div id=\"panel\"><div id=\"ptabs\">";
-    for (int i = 0; i < kTabCount; ++i)
+    for (int i = 0; i < tab_count(); ++i)
         s += std::string("<div id=\"tab-") + kTabs[i][0] + "\" class=\"ptab focusable" +
              (i == tab_ ? " active" : "") + "\" act=\"tab:" + std::to_string(i) + "\">" +
              kTabs[i][1] + "</div>";
@@ -1139,6 +1162,7 @@ std::string MenuUi::page_panel() {
     case 1: s += tab_controls(); break;
     case 2: s += tab_graphics(); break;
     case 3: s += tab_sound(); break;
+    case 5: s += tab_levels(); break;
     default: s += tab_mods(); break;
     }
     s += "</div><div id=\"pdesc\"><div id=\"pdesc-title\"></div><div id=\"pdesc-text\"></div><div "
@@ -1257,7 +1281,7 @@ void MenuUi::rebuild() {
 void MenuUi::set_tab(int t) {
     if (!panel_)
         return;
-    tab_ = (t % kTabCount + kTabCount) % kTabCount;
+    tab_ = (t % tab_count() + tab_count()) % tab_count();
     Rml::Element* f = focused();
     if (f && f->GetId().rfind("tab-", 0) == 0)
         want_focus_ = std::string("tab-") + kTabs[tab_][0];
@@ -1409,7 +1433,7 @@ void MenuUi::run_act(const std::string& act, Rml::Event* ev) {
         want_focus_ = "modal-cancel";
         dirty_ = true;
     } else if (kind == "tab") {
-        tab_ = std::clamp(std::atoi(arg.c_str()), 0, kTabCount - 1);
+        tab_ = std::clamp(std::atoi(arg.c_str()), 0, tab_count() - 1);
         want_focus_ = std::string("tab-") + kTabs[tab_][0];
         dirty_ = true;
     } else if (kind == "set") {
@@ -1444,6 +1468,18 @@ void MenuUi::run_act(const std::string& act, Rml::Event* ev) {
         }
     } else if (kind == "mod" || kind == "modup" || kind == "moddown") {
         mod_action(kind, arg);
+    } else if (kind == "level") {
+        // Kept at once and on its own: it must not carry other rows' unapplied changes along.
+        cfg_.settings->set("start_level", arg);
+        cfg_.settings->save();
+        want_focus_ = focus_id();
+        dirty_ = true;
+        toast_ = arg.empty() ? "New Game starts from the beginning" : "New Game starts at this level";
+        toast_until_ = SDL_GetTicks() + 2500;
+        if (host_.play_level && !arg.empty()) {
+            host_.play_level(arg);
+            close_panel();
+        }
     } else if (kind == "open-textures") {
         open_folder(texture_pack_dir(draft_.get("texture_pack"), config_dir_));
     } else if (kind == "open-mods") {

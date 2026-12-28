@@ -234,3 +234,10 @@ into the texture, and its 2D pieces were moved like a HUD. Crazy Taxi's credits 
 one, so every step moved the last picture again: copies of everything, side by side. `Live::texture_off` is now always 4:3, and
 these frames go to `Extension::on_texture_frame` instead of `on_frame`. The frontend undoes the widened projection there
 (`hud::unwiden_texture`), about the middle of the texture, and leaves the 2D pieces alone.
+
+## Test input and screenshots from a title's own code (Berserk, 2026-12-28)
+
+`engine/runtime/include/dream/runtime/host_ext.h`, `engine/runtime/boot/boot_main.cpp`: `dream::host::dev_buttons` holds buttons
+on pad 1 the way `--press` does, and `dream::host::dev_screenshot` writes the next presented picture to a file. A title's
+development build can then walk through its own levels, press what each one needs and photograph it, instead of working
+from frame numbers fixed on the command line. Nothing sets them in a player build.
