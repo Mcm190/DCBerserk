@@ -6,3 +6,7 @@ Berserk: Millennium Falcon Arc – Chapter of the Flowers of Oblivion (Dreamcast
 - **Linux:** `chmod +x` the AppImage and run it.
 
 Choose your disc image in the launcher. It builds the game from it once. You need a graphics card with Vulkan.
+
+**What is in it:** widescreen and ultrawide up to 32:9, 1x to 12x resolution, up to 120 fps, level select with all 58 fighting areas, controller and keyboard, memory card saves.
+
+**Tested:** all 128 scenes run on Linux. The Windows build was played with Wine, and its setup step was run on Windows; it has not been played on a Windows PC yet. Please open an issue for anything that looks wrong.
