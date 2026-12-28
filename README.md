@@ -62,7 +62,7 @@ The game runs, from the title screen through its levels, with sound. **There is 
 - 1x to 12x resolution (640x480 up to 5760 lines), windowed or fullscreen.
 - Widescreen and ultrawide: the view gets wider, nothing is stretched. Menus and videos stay 4:3.
 - HUD in the middle, as on the console, or out at the edges.
-- The game's own 60 fps, or 120 with blended in-between frames on faster displays.
+- **120 fps.** The game draws 30 a second in its levels; the port adds blended pictures up to 120 on faster displays and 60 on others. The original 30 is an option, and the speed of the game never changes.
 - **Level select** with every fighting area, in the launcher and in game.
 - Controller profiles, rumble and keyboard. Memory card saves.
 - [RecompLauncher](recomplauncher.json) setup in one step, with the settings above.

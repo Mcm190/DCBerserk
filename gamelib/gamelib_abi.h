@@ -38,6 +38,7 @@ struct GamelibImports {
     void (*leave_set_aspect)(dream::sh4::Ctx&, dream::Memory&);
     bool (*enter_stage)(dream::sh4::Ctx&, dream::Memory&);
     bool (*enter_loop)(dream::sh4::Ctx&, dream::Memory&);
+    bool (*enter_back_color)(dream::sh4::Ctx&, dream::Memory&);
 };
 
 struct GamelibTable {

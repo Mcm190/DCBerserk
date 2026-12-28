@@ -427,7 +427,8 @@ void Renderer::draw(VkCommandBuffer cmd, const Frame& frame, const FrameGeometry
         (batch_strips_ ? sizeof(PackedVertex) : kFloatsPerVertex * sizeof(float));
     // A ring of vertex buffers (dreamcomp): with renders pipelined, and with an interpolated
     // frame drawn beside each real one, the buffer a previous draw is still reading must not be
-    // rewritten. Each target waits for its own previous frame, so four in rotation suffice.
+    // rewritten. Each target waits for its own previous frame, so one more than the
+    // five there are (the frame and its spare or up to three inserted ones, and the texture) suffices.
     HostBuffer& index_buffer = index_ring_[ring_next_];
     HostBuffer& vertices_ = vertex_ring_[ring_next_];
     ring_next_ = (ring_next_ + 1) % kVertexRing;

@@ -77,6 +77,8 @@ DC_HOOK_ENTRY(bk_loop) {
         leaving = true;
         m.write32(0x0C11DEEC, 1);  // why: with 0 it would now ask about the memory card
         m.write16(g + 3316, 1);
+    } else if (state == 2 && !leaving) {
+        g_warp = -1;  // chosen in the menus: New Game starts there (bk_stage)
     } else if (state == 2 && leaving) {
         leaving = false;
         const int to = g_warp.exchange(-1);

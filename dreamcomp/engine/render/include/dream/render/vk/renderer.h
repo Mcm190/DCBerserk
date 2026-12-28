@@ -136,7 +136,7 @@ private:
     TextureCache textures_;
     std::unordered_map<std::uint64_t, VkDescriptorSet> frame_sets_;
     VkDescriptorSet fallback_set_ = VK_NULL_HANDLE;
-    static constexpr unsigned kVertexRing = 4;
+    static constexpr unsigned kVertexRing = 6;
     HostBuffer vertex_ring_[kVertexRing];
     HostBuffer index_ring_[kVertexRing];
     bool batch_strips_ = false;

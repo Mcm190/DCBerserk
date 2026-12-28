@@ -58,6 +58,9 @@ struct PortInfo {
     void (*early_args)(std::vector<std::string>& args, const std::filesystem::path& exe_dir) = nullptr;
     unsigned players = 4;         // player cards in the Controls tab (1..4, Maple ports A-D)
 
+    // The game draws 30 pictures a second, each for two vblanks: "Frame rate" gets "Original" (30), and "60"
+    // blends one in between (docs/INTERPOLATION.md).
+    bool draws_30 = false;
     // The port reads the setting `draw_distance` (1, 2 or 3 times the original): shows the option.
     bool draw_distance = false;
 

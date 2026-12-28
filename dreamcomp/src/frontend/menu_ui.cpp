@@ -1013,7 +1013,16 @@ std::string MenuUi::tab_graphics() {
                    draft_.get_bool("fullscreen", false) ? "true" : "false",
                    "Borderless fullscreen on the window's display. Alt+Enter switches at any time.",
                    true);
-    s += row_radio("fps", "Frame rate", {{"auto", "Auto"}, {"120", "120"}, {"60", "60"}},
+    if (cfg_.port && cfg_.port->draws_30)
+        s += row_radio("fps", "Frame rate", {{"auto", "Auto"}, {"120", "120"}, {"60", "60"}, {"30", "Original"}},
+                       draft_.get("fps", "auto"),
+                       "The game draws 30 pictures a second, and its menus 60. In-between pictures make it smoother."
+                       "<br/><br/><b>Auto</b>: 120 a second on displays above 60 Hz, else 60.<br/><b>120</b> and "
+                       "<b>60</b>: always that many.<br/><b>Original</b>: only the game's own pictures, with the "
+                       "shortest delay.<br/><br/>The game's speed is the same with all of them.",
+                       false);
+    else
+        s += row_radio("fps", "Frame rate", {{"auto", "Auto"}, {"120", "120"}, {"60", "60"}},
                    draft_.get("fps", "auto"),
                    "<b>Auto</b> blends an in-between frame between the game's frames on displays "
                    "of 120 Hz or more.<br/><b>120</b>: always blend.<br/><b>60</b>: only the "
@@ -1301,7 +1310,8 @@ void MenuUi::adjust(const std::string& key, int step) {
     } else if (key == "fit") {
         draft_.set("fit", cycle(fit_choices(), draft_.get("fit", "crop"), step));
     } else if (key == "fps") {
-        draft_.set("fps", cycle(fps_choices(), draft_.get("fps", "auto"), step));
+        draft_.set("fps", cycle(cfg_.port && cfg_.port->draws_30 ? std::vector<Choice>{{"auto", ""}, {"120", ""}, {"60", ""}, {"30", ""}} : fps_choices(),
+                                draft_.get("fps", "auto"), step));
     } else if (key == "draw_distance") {
         draft_.set("draw_distance", cycle({{"1", ""}, {"2", ""}, {"3", ""}}, draft_.get("draw_distance", "1"), step));
     } else if (key == "frame_timing") {

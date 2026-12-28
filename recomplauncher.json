@@ -143,11 +143,12 @@
     {
       "id": "frame_rate",
       "label": "Frame rate",
-      "help": "The game runs at 60. Auto blends in extra frames on displays faster than 60 Hz.",
+      "help": "The game draws 30 pictures a second. Auto blends in more: 120 a second on displays faster than 60 Hz, else 60. 30 is the original, with the shortest delay.",
       "choices": [
         { "label": "Auto", "set": { "fps": "auto" } },
         { "label": "120", "set": { "fps": "120" } },
-        { "label": "60 (original)", "set": { "fps": "60" } }
+        { "label": "60", "set": { "fps": "60" } },
+        { "label": "30 (original)", "set": { "fps": "30" } }
       ],
       "defaults": { "fps": "auto" }
     },

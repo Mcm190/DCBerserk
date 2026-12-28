@@ -330,6 +330,8 @@ public:
                 args.push_back("--interpolate-auto");
             else if (fps == "120")
                 args.push_back("--interpolate");
+            // A title that draws 30 a second: up to 60 on any display, unless "30" asks for its own rate.
+            if (g_port->draws_30 && (fps == "auto" || fps == "60")) args.push_back("--interpolate-held");
         }
 #if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
         if (g_settings.get_bool("frame_optimizations", true) && !has_flag(args, "--frame-optimizations"))

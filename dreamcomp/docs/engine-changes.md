@@ -241,3 +241,16 @@ these frames go to `Extension::on_texture_frame` instead of `on_frame`. The fron
 on pad 1 the way `--press` does, and `dream::host::dev_screenshot` writes the next presented picture to a file. A title's
 development build can then walk through its own levels, press what each one needs and photograph it, instead of working
 from frame numbers fixed on the command line. Nothing sets them in a player build.
+
+## In-between pictures for a title that draws 30 a second (Berserk, 2026-12-28)
+
+- Files: `engine/runtime/boot/boot_main.cpp`, `engine/render/include/dream/render/vk/renderer.h`,
+  `engine/render/src/vk/renderer.cpp`.
+- A frame that is on show for two vblanks now gets up to three pictures before it instead of one (t = 1/4, 1/2, 3/4), so
+  "120" is 120 different pictures. `--interpolate-held` gives such a title one (60 a second) on a 60 Hz display.
+- The second picture of a vblank goes out half a vblank after the first, inside the pacing sleep. Before, both were
+  presented together, and only a vsynced 120 Hz display kept them apart.
+- The geometry is blended on a thread of its own (`Blender`): 4 ms a picture in a fight. Measured there at 120: frames over
+  20 ms 616 -> 0 of 4699, host time per frame p99 11.1 -> 8.9 ms.
+- The renderer's vertex ring has six buffers instead of four.
+- Why: Berserk draws 30 a second in its levels. Not offered upstream yet.

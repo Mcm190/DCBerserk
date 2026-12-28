@@ -192,6 +192,7 @@ const dreamcomp::PortInfo kInfo = [] {
     p.players = 1;
     p.widescreen = bk::set_aspect;
     p.on_start = [](dream::System&, dreamcomp::Settings& settings) { bk::start_level(settings.get("start_level")); };
+    p.draws_30 = true;
     p.levels = {std::begin(bk::kLevels), std::end(bk::kLevels)};
     p.levels_help = "Chosen while you are playing, it starts at once. Otherwise choose New Game on the title screen. "
                     "Start skips the opening scene.<br/><br/>Saving then saves your progress from that level.";

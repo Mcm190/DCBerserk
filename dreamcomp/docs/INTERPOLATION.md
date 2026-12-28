@@ -17,8 +17,10 @@ keeps running at its own 60 Hz (series rule: never change the logic rate).
 3. An in-between frame is drawn with every paired strip's vertices blended at t = 0.5 (position
    and 1/w; texture coordinates and colours from the newer frame), unpaired strips as in the newer
    frame. HUD primitives do not move, so they blend to themselves.
-4. Presentation: in-between frame, then the real frame half a game-frame later. One game frame of
-   added latency (~16.7 ms). Only useful on displays above 60 Hz; off otherwise.
+4. Presentation: in-between frame, then the real frame half a vblank later. One vblank of added
+   latency (~16.7 ms). For a title that draws 60 a second only useful on displays above 60 Hz; off otherwise.
+   A title that draws 30 (`PortInfo::draws_30`) holds each frame for two vblanks: three pictures go before it on a
+   faster display (t = 1/4, 1/2, 3/4) and one on a 60 Hz display, for two vblanks of latency at most.
 5. Camera cuts (median displacement far above normal) skip the in-between frame.
 
 ## Gates
@@ -53,7 +55,6 @@ every screenshot also write the blended frame before it (`screenshot-NNN-interp.
 - `engine/render/src/interpolate.cpp`: `match_frames`, `blend_frames` (cut detection on the
   median motion of paired on-screen strips, per-strip jump limit, depth range covering both
   frames).
-- `engine/runtime/boot/boot_main.cpp` (`Live`): keeps the previous decoded frame (after the HUD
-  correction, so the HUD blends to itself), renders the blended frame into a second offscreen
-  target before the real one, presents it ahead of the real frame, which follows half a guest
-  frame later. The renderer rotates four vertex buffers so two targets in flight never share one.
+- `engine/runtime/boot/boot_main.cpp` (`Live`, `Blender`): keeps the two last decoded frames (after the HUD
+  correction, so the HUD blends to itself), blends them on a thread, and renders each blended frame into a target
+  of its own just before it is shown. `present()` shows the first picture of a vblank, `present_half()` the second.

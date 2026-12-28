@@ -25,6 +25,16 @@ void hold_aspect(dream::Memory& m) {
 }
 }  // namespace
 
+// The empty background behind a level has the colour of its fog. A few indoor levels end just outside the
+// original view, and a wider one would show that colour beyond their walls: black there looks like darkness.
+DC_HOOK_ENTRY(bk_back_color) {
+    const std::uint32_t game = m.read32(0x0C11DFE8), stage = game ? m.read32(game + 140) : 0;
+    const std::uint32_t scene = stage ? m.read32(stage + 672) : 0;
+    if (g_trace) std::printf("background: scene %u %08x %08x %08x pr %08x\n", scene, c.r[4], c.r[5], c.r[6], c.pr);
+    if (g_widening > 1.0f && (scene == 103 || scene == 114)) c.r[4] = c.r[5] = c.r[6] = 0xFF000000;
+    return false;
+}
+
 void bk::set_aspect(dream::System& sys, float aspect) {
     g_widening = aspect > kOriginal + 0.001f ? aspect / kOriginal : 1.0f;
     hold_aspect(sys.memory);
