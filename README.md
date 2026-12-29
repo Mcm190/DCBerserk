@@ -1,4 +1,4 @@
-# DCBerserk
+# DCBerserk Recompiled
 
 A static recompilation of **Berserk: Millennium Falcon Arc – Chapter of the Flowers of Oblivion** (Dreamcast, 1999) for Windows and Linux, in English. The game's SH-4 code is translated to C++ and compiled for your PC, on your PC, from your own disc.
 
